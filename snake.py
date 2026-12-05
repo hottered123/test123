@@ -12,9 +12,6 @@ a terminal (see test_snake.py).
 
 import contextlib
 import os
-import random
-import sys
-import time
 
 # Directions as (dx, dy) vectors.
 UP = (0, -1)
