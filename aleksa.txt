@@ -1,2 +1,12 @@
-asdasdasda
-    print("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY");
+Cao Aleksa! Evo sta ima novo u repozitorijumu:
+
+- snake.py - nova terminal Snake igrica (strelice ili WASD za kretanje, Q za izlaz).
+  Ima i demo rezim koji radi bez tastature: python snake.py --demo
+- test_snake.py - 16 testova za logiku igre (kretanje, jelo, sudari, render...)
+- sum_numbers.py - skripta za sabiranje dva broja: python sum_numbers.py 2 3
+- test_sum_numbers.py - testovi za sabiranje
+- hello.py - pozdrav (Zdrave svete!)
+
+Status: svih 19 testova prolazi (pytest: 19 passed).
+
+Ako hoces nesto novo, samo pisi komentar sa /agent i opisom!
