@@ -1,9 +1,15 @@
 """Tests for snake.py"""
 
+import contextlib
+import os
 import random
+import subprocess
+import sys
+import types
 
 import pytest
 
+import snake
 from snake import DOWN, LEFT, RIGHT, SnakeGame, main
 
 
@@ -148,3 +154,34 @@ def test_main_help(capsys):
 def test_main_unknown_argument(capsys):
     assert main(["snake.py", "--bogus"]) == 1
     assert "unknown arguments" in capsys.readouterr().out
+
+
+def test_demo_runs_as_script():
+    """Regression test for issue #18: `python snake.py --demo` crashed
+    immediately with NameError because snake.py used sys/random/time
+    without importing them."""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snake.py")
+    result = subprocess.run(
+        [sys.executable, script, "--demo"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "Demo finished" in result.stdout
+
+
+def test_play_runs_headless_until_game_over(monkeypatch, capsys):
+    """Regression test for issue #18: play() uses time.sleep, which was
+    never imported, so an interactive game would crash on the first tick.
+
+    The keyboard, screen clearing and terminal handling are stubbed out so
+    the loop runs headless; the snake just moves right into the wall.
+    """
+    fake_time = types.SimpleNamespace(sleep=lambda _seconds: None)
+    monkeypatch.setattr(snake, "read_key", lambda: None)
+    monkeypatch.setattr(snake, "_clear_screen", lambda: None)
+    monkeypatch.setattr(snake, "_raw_terminal", contextlib.nullcontext)
+    monkeypatch.setattr(snake, "time", fake_time)  # fails if not imported
+    score = snake.play(width=5, height=5, tick=0)
+    assert isinstance(score, int)
+    assert "Game over! Final score:" in capsys.readouterr().out
